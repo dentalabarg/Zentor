@@ -232,9 +232,10 @@ async function leerBom(env, token) {
   if (!res) throw new Error(`No pude leer el smartie de BOM ${smartieId}. Intentos:\n${errores.join("\n")}`);
   const { filas, columnas, total } = res;
   const k = {
-    sku: buscarClave(columnas, filas, ["Descripción", "Descripcion"]),
-    nombre: buscarClave(columnas, filas, ["Artículo resultante - Nombre"]),
-    costo: buscarClave(columnas, filas, ["Costo total"]),
+    // Primero el nombre interno de YiQi (BOM0_NRO = SKU del artículo, BOM0_TOTAL_DE_BOMS = Costo total Neto); si no está, por título.
+    sku: buscarClave(columnas, filas, ["BOM0_NRO"]) || buscarClave(columnas, filas, ["SKU del artículo", "Descripción", "Descripcion"]),
+    nombre: buscarClave(columnas, filas, ["BOM0_ARTICULO_NOMBRE"]) || buscarClave(columnas, filas, ["Nombre del artículo", "Artículo resultante - Nombre"]),
+    costo: buscarClave(columnas, filas, ["BOM0_TOTAL_DE_BOMS"]) || buscarClave(columnas, filas, ["Costo total Neto", "Costo total"]),
     fecha: buscarClave(columnas, filas, ["Fecha de creación"]),
   };
   const avisos = [];
